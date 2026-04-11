@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept Applicator — Powered by Gemini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1c2030;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.15);
+    --text: #eef0f4;
+    --muted: #8891a4;
+    --accent: #4f8ef7;
+    --accent2: #7c5af0;
+    --accent3: #2ecbaa;
+    --accent4: #f0a05a;
+    --gradient: linear-gradient(135deg, #4f8ef7 0%, #7c5af0 100%);
+    --section-colors: #4f8ef7, #7c5af0, #2ecbaa, #f0a05a, #e05a8a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 52px 0 40px;
+    text-align: center;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(79,142,247,0.1);
+    border: 1px solid rgba(79,142,247,0.25);
+    padding: 5px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+  }
+
+  .badge::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 58px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+    background: linear-gradient(135deg, #eef0f4 30%, #8891a4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  h1 em {
+    font-style: italic;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-size: 17px;
+    color: var(--muted);
+    font-weight: 300;
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Input card */
+  .input-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    margin: 40px 0;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.3s;
+  }
+
+  .input-card:focus-within {
+    border-color: rgba(79,142,247,0.3);
+    box-shadow: 0 0 0 1px rgba(79,142,247,0.1), 0 8px 40px rgba(0,0,0,0.3);
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 180px;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  input[type="text"], select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  input[type="text"]:focus, select:focus {
+    border-color: rgba(79,142,247,0.5);
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.08);
+  }
+
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238891a4' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  select option { background: #1c2030; }
+
+  .btn-generate {
+    width: 100%;
+    padding: 15px 24px;
+    border-radius: 12px;
+    border: none;
+    background: var(--gradient);
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-generate:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(79,142,247,0.3);
+  }
+
+  .btn-generate:active:not(:disabled) { transform: translateY(0); }
+
+  .btn-generate:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-generate .btn-text { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+  /* Loading state */
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error */
+  .error-msg {
+    display: none;
+    background: rgba(224,90,138,0.1);
+    border: 1px solid rgba(224,90,138,0.25);
+    color: #f08090;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 14px;
+    margin-top: 12px;
+  }
+
+  /* API Key section */
+  .api-section {
+    margin-bottom: 12px;
+  }
+
+  .api-hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .api-hint a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Results */
+  #results {
+    display: none;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .results-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .results-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sections-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section-card:hover {
+    border-color: var(--border-bright);
+    transform: translateX(3px);
+  }
+
+  .section-card:nth-child(1) { animation-delay: 0.05s; --card-accent: #4f8ef7; }
+  .section-card:nth-child(2) { animation-delay: 0.1s; --card-accent: #7c5af0; }
+  .section-card:nth-child(3) { animation-delay: 0.15s; --card-accent: #2ecbaa; }
+  .section-card:nth-child(4) { animation-delay: 0.2s; --card-accent: #f0a05a; }
+  .section-card:nth-child(5) { animation-delay: 0.25s; --card-accent: #e05a8a; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .section-accent {
+    width: 4px;
+    height: 32px;
+    border-radius: 2px;
+    background: var(--card-accent);
+    flex-shrink: 0;
+  }
+
+  .section-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--card-accent);
+    flex: 1;
+  }
+
+  .section-toggle {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+
+  .section-card.open .section-toggle {
+    transform: rotate(180deg);
+  }
+
+  .section-body {
+    padding: 0 22px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), padding 0.3s;
+  }
+
+  .section-card.open .section-body {
+    max-height: 800px;
+    padding: 20px 22px;
+  }
+
+  .section-body p {
+    font-size: 15px;
+    line-height: 1.75;
+    color: #c4cad6;
+    margin-bottom: 12px;
+  }
+
+  .section-body p:last-child { margin-bottom: 0; }
+
+  .section-body ul, .section-body ol {
+    padding-left: 20px;
+    margin: 8px 0;
+  }
+
+  .section-body li {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #c4cad6;
+    margin-bottom: 6px;
+  }
+
+  .section-body strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* Loading skeleton */
+  #loading {
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .skeleton {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.04) 50%, transparent 100%);
+    animation: shimmer 1.5s infinite;
+  }
+
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  .skel-line {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--surface2);
+    margin-bottom: 10px;
+  }
+
+  .skel-line.short { width: 35%; }
+  .skel-line.med { width: 70%; }
+  .skel-line.long { width: 90%; }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 40px 0 32px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  footer span {
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* Responsive */
+  @media (max-width: 560px) {
+    .input-row { grid-template-columns: 1fr; }
+    .input-card { padding: 24px 20px; }
+    header { padding: 36px 0 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="badge">Powered by Google Gemini</div>
+    <h1>Concept <em>Applicator</em></h1>
+    <p class="subtitle">Enter any concept — Gemini maps it to real-world applications, projects, and a build roadmap personalized to your level.</p>
+  </header>
+
+  <div class="input-card">
+    <!-- API Key row -->
+    <div class="api-section">
+      <div class="input-group">
+        <label>Gemini API Key</label>
+        <input type="text" id="apiKey" placeholder="AIza..." autocomplete="off" />
+        <p class="api-hint">Get a free key at <a href="https://aistudio.google.com/app/apikey" target="_blank">aistudio.google.com</a> — stored only in your browser.</p>
+      </div>
+    </div>
+
+    <!-- Concept + Level row -->
+    <div class="input-row" style="margin-top: 16px;">
+      <div class="input-group">
+        <label>Concept</label>
+        <input type="text" id="conceptInput" placeholder="e.g. Binary Search Tree, Photosynthesis, Supply & Demand…" />
+      </div>
+      <div class="input-group">
+        <label>Level</label>
+        <select id="levelSelect">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" onclick="handleGenerate()">
+      <span class="btn-text">
+        <div class="spinner" id="spinner"></div>
+        <span id="btnLabel">✦ Generate Breakdown</span>
+      </span>
+    </button>
+
+    <div class="error-msg" id="errorMsg"></div>
+  </div>
+
+  <!-- Loading skeletons -->
+  <div id="loading">
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line long"></div><div class="skel-line med"></div></div>
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line long"></div><div class="skel-line med"></div></div>
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line long"></div><div class="skel-line med"></div></div>
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line long"></div><div class="skel-line med"></div></div>
+    <div class="skeleton"><div class="skel-line short"></div><div class="skel-line long"></div><div class="skel-line med"></div></div>
+  </div>
+
+  <!-- Results -->
+  <div id="results">
+    <div class="results-header">
+      <div class="results-title" id="resultsTitle"></div>
+      <div class="results-meta" id="resultsMeta"></div>
+    </div>
+    <div class="sections-grid" id="sectionsGrid"></div>
+  </div>
+
+  <footer>
+    Built with <span>Gemini 1.5 Flash</span> · Google Cloud AI Hackathon
+  </footer>
+</div>
+
+<script>
+const SECTION_CONFIG = [
+  { key: 'why', label: 'Why This Exists', icon: '💡', fallback: 'why_this_exists' },
+  { key: 'applications', label: 'Real-World Applications', icon: '🌍', fallback: 'real_world_applications' },
+  { key: 'projects', label: 'Project Ideas', icon: '🛠', fallback: 'project_ideas' },
+  { key: 'roadmap', label: 'Build Roadmap', icon: '🗺', fallback: 'build_roadmap' },
+  { key: 'industry', label: 'Industry Relevance', icon: '🏭', fallback: 'industry_relevance' },
+];
+
+function buildPrompt(concept, level) {
+  return `You are an expert educator and industry professional. A ${level}-level learner wants to understand the real-world significance of: "${concept}".
+
+Respond ONLY with a valid JSON object. No markdown, no backticks, no explanation — just raw JSON.
+
+Use exactly these keys:
+{
+  "why": "2-3 sentences explaining the core reason this concept exists and the problem it solves.",
+  "applications": "3-4 bullet points (use • as the bullet) of real-world applications across different industries.",
+  "projects": "3 concrete project ideas a ${level} learner can build using this concept. Format as numbered list.",
+  "roadmap": "Step-by-step learning and building roadmap with 4-5 stages. Format as numbered list.",
+  "industry": "Which industries rely on this most and why? 3-4 bullet points using •."
+}
+
+Tailor depth and complexity for a ${level} audience. Be specific, actionable, and inspiring.`;
+}
+
+function parseResponse(text) {
+  const cleaned = text.replace(/```json|```/g, '').trim();
+  const start = cleaned.indexOf('{');
+  const end = cleaned.lastIndexOf('}');
+  if (start === -1 || end === -1) throw new Error('No JSON object found in response');
+  return JSON.parse(cleaned.slice(start, end + 1));
+}
+
+function formatContent(text) {
+  if (!text) return '<p>No content available.</p>';
+  
+  // Convert bullet points
+  const lines = text.split('\n').filter(l => l.trim());
+  let html = '';
+  let inList = false;
+  let listType = null;
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('•') || trimmed.startsWith('-') || trimmed.startsWith('*')) {
+      if (!inList || listType !== 'ul') {
+        if (inList) html += `</${listType}>`;
+        html += '<ul>';
+        inList = true; listType = 'ul';
+      }
+      html += `<li>${trimmed.replace(/^[•\-\*]\s*/, '')}</li>`;
+    } else if (/^\d+\./.test(trimmed)) {
+      if (!inList || listType !== 'ol') {
+        if (inList) html += `</${listType}>`;
+        html += '<ol>';
+        inList = true; listType = 'ol';
+      }
+      html += `<li>${trimmed.replace(/^\d+\.\s*/, '')}</li>`;
+    } else {
+      if (inList) { html += `</${listType}>`; inList = false; listType = null; }
+      html += `<p>${trimmed}</p>`;
+    }
+  }
+  if (inList) html += `</${listType}>`;
+  return html;
+}
+
+function renderSections(data, concept, level) {
+  const grid = document.getElementById('sectionsGrid');
+  grid.innerHTML = '';
+  
+  SECTION_CONFIG.forEach((cfg, i) => {
+    const content = data[cfg.key] || data[cfg.fallback] || '';
+    const card = document.createElement('div');
+    card.className = 'section-card open';
+    card.innerHTML = `
+      <div class="section-header" onclick="toggleCard(this)">
+        <div class="section-accent"></div>
+        <span class="section-icon">${cfg.icon}</span>
+        <span class="section-title">${cfg.label}</span>
+        <span class="section-toggle">⌄</span>
+      </div>
+      <div class="section-body">${formatContent(content)}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('resultsTitle').textContent = concept;
+  document.getElementById('resultsMeta').textContent = level.charAt(0).toUpperCase() + level.slice(1) + ' level · Gemini 1.5 Flash';
+  
+  document.getElementById('loading').style.display = 'none';
+  const results = document.getElementById('results');
+  results.style.display = 'block';
+  results.style.animation = 'none';
+  void results.offsetWidth;
+  results.style.animation = '';
+}
+
+function toggleCard(header) {
+  header.closest('.section-card').classList.toggle('open');
+}
+
+function setLoading(isLoading) {
+  const btn = document.getElementById('generateBtn');
+  const spinner = document.getElementById('spinner');
+  const label = document.getElementById('btnLabel');
+  
+  btn.disabled = isLoading;
+  spinner.style.display = isLoading ? 'block' : 'none';
+  label.textContent = isLoading ? 'Analyzing with Gemini…' : '✦ Generate Breakdown';
+  document.getElementById('loading').style.display = isLoading ? 'flex' : 'none';
+  if (isLoading) document.getElementById('results').style.display = 'none';
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 8000);
+}
+
+async function callGemini(apiKey, concept, level) {
+  const prompt = buildPrompt(concept, level);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`;
+  
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 2048,
+      }
+    })
+  });
+
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    const msg = err?.error?.message || `API error ${response.status}`;
+    throw new Error(msg);
+  }
+
+  const data = await response.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  if (!text) throw new Error('Empty response from Gemini');
+  return text;
+}
+
+async function handleGenerate() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const concept = document.getElementById('conceptInput').value.trim();
+  const level = document.getElementById('levelSelect').value;
+
+  document.getElementById('errorMsg').style.display = 'none';
+
+  if (!apiKey) return showError('Please enter your Gemini API key above.');
+  if (!concept) return showError('Please enter a concept to analyze.');
+
+  // Save API key in memory (session only)
+  window._geminiKey = apiKey;
+
+  setLoading(true);
+
+  try {
+    const rawText = await callGemini(apiKey, concept, level);
+    console.log('[Gemini raw response]', rawText);
+    
+    const parsed = parseResponse(rawText);
+    console.log('[Parsed data]', parsed);
+    
+    renderSections(parsed, concept, level);
+  } catch (err) {
+    console.error('[Error]', err);
+    showError(`Error: ${err.message}. Check your API key and try again.`);
+    document.getElementById('loading').style.display = 'none';
+  } finally {
+    setLoading(false);
+    document.getElementById('loading').style.display = 'none';
+  }
+}
+
+// Enter key support
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('conceptInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleGenerate();
+  });
+
+  // Restore API key if user typed it this session
+  if (window._geminiKey) {
+    document.getElementById('apiKey').value = window._geminiKey;
+  }
+});
+</script>
+</body>
+</html>
