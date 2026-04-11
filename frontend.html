@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept Applicator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #0e0e10;
+  --paper: #f5f2ec;
+  --paper2: #ede9e0;
+  --border: rgba(14,14,16,0.1);
+  --border2: rgba(14,14,16,0.18);
+  --accent-blue: #1a56ff;
+  --accent-green: #1a9e6e;
+  --accent-amber: #d97706;
+  --accent-red: #dc2626;
+  --accent-purple: #7c3aed;
+  --muted: #6b6860;
+  --card-bg: #ffffff;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Instrument Sans', sans-serif;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Subtle grain texture */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.5;
+}
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ── NAV ────────────────────────────────────── */
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.nav-logo span {
+  color: var(--accent-blue);
+}
+
+.nav-tag {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border2);
+  padding: 4px 10px;
+  border-radius: 4px;
+}
+
+/* ── HERO ────────────────────────────────────── */
+.hero {
+  padding: 72px 0 56px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 48px;
+  align-items: end;
+}
+
+.hero-eyebrow {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-blue);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 24px;
+  height: 2px;
+  background: var(--accent-blue);
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(38px, 5.5vw, 62px);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+
+h1 .line2 {
+  color: var(--muted);
+  font-weight: 400;
+  font-style: italic;
+  font-family: 'Instrument Sans', sans-serif;
+}
+
+.hero-desc {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 420px;
+}
+
+/* Hero stat cards */
+.hero-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  animation: fadeIn 0.6s ease both;
+}
+
+.stat-card:nth-child(1) { animation-delay: 0.1s; }
+.stat-card:nth-child(2) { animation-delay: 0.2s; }
+.stat-card:nth-child(3) { animation-delay: 0.3s; }
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.stat-icon.blue { background: #dbeafe; }
+.stat-icon.green { background: #d1fae5; }
+.stat-icon.amber { background: #fef3c7; }
+
+.stat-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.stat-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ── INPUT SECTION ───────────────────────────── */
+.input-section {
+  background: var(--ink);
+  border-radius: 20px;
+  padding: 36px;
+  margin-bottom: 40px;
+  position: relative;
+  overflow: hidden;
+}
+
+.input-section::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 240px; height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26,86,255,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.input-section::after {
+  content: '';
+  position: absolute;
+  bottom: -40px; left: 40%;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26,158,110,0.1) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.input-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.main-input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: stretch;
+}
+
+#conceptInput {
+  flex: 1;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 12px;
+  padding: 16px 20px;
+  color: #ffffff;
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+#conceptInput::placeholder { color: rgba(255,255,255,0.25); }
+
+#conceptInput:focus {
+  border-color: rgba(26,86,255,0.6);
+  background: rgba(255,255,255,0.09);
+}
+
+.level-pills {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pill {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05);
+  color: rgba(255,255,255,0.5);
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.pill:hover {
+  background: rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.8);
+}
+
+.pill.active {
+  background: var(--accent-blue);
+  border-color: var(--accent-blue);
+  color: white;
+}
+
+.btn-generate {
+  width: 100%;
+  padding: 16px;
+  border-radius: 12px;
+  border: none;
+  background: var(--accent-blue);
+  color: white;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.btn-generate:hover:not(:disabled) {
+  background: #0d44e8;
+  transform: translateY(-1px);
+}
+
+.btn-generate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.btn-arrow {
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+
+.btn-generate:hover:not(:disabled) .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* Loading dots */
+.loading-dots {
+  display: none;
+  gap: 4px;
+  align-items: center;
+}
+
+.loading-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: white;
+  animation: dotBounce 1.2s infinite;
+}
+
+.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.5; }
+  40% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* Error */
+.error-banner {
+  display: none;
+  background: rgba(220,38,38,0.15);
+  border: 1px solid rgba(220,38,38,0.3);
+  color: #fca5a5;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 14px;
+  margin-top: 14px;
+}
+
+/* ── LOADING SKELETON ────────────────────────── */
+#loadingSkeleton {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+.skel-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  overflow: hidden;
+  position: relative;
+}
+
+.skel-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.04), transparent);
+  animation: skelShimmer 1.6s infinite;
+}
+
+@keyframes skelShimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.skel-bar {
+  height: 11px;
+  border-radius: 6px;
+  background: var(--paper2);
+  margin-bottom: 10px;
+}
+
+.skel-bar.w30 { width: 30%; }
+.skel-bar.w55 { width: 55%; }
+.skel-bar.w80 { width: 80%; }
+.skel-bar.w65 { width: 65%; }
+
+/* ── RESULTS ─────────────────────────────────── */
+#results {
+  display: none;
+  margin-bottom: 60px;
+}
+
+.results-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.results-concept {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.results-level-badge {
+  font-family: 'Syne', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 100px;
+  background: var(--paper2);
+  color: var(--muted);
+}
+
+.section-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* First card spans full width */
+.section-card:first-child {
+  grid-column: 1 / -1;
+}
+
+.section-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  animation: fadeUp 0.45s ease both;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.section-card:hover {
+  border-color: var(--border2);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+
+.section-card:nth-child(1) { animation-delay: 0.05s; --c: #1a56ff; --cbg: #dbeafe; }
+.section-card:nth-child(2) { animation-delay: 0.1s; --c: #1a9e6e; --cbg: #d1fae5; }
+.section-card:nth-child(3) { animation-delay: 0.15s; --c: #d97706; --cbg: #fef3c7; }
+.section-card:nth-child(4) { animation-delay: 0.2s; --c: #7c3aed; --cbg: #ede9fe; }
+.section-card:nth-child(5) { animation-delay: 0.25s; --c: #dc2626; --cbg: #fee2e2; }
+
+.card-top {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  flex-shrink: 0;
+}
+
+.card-label {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c);
+}
+
+.card-icon {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--cbg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
+.card-body {
+  padding: 18px 22px 20px;
+}
+
+.card-body p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: #444;
+  margin-bottom: 10px;
+}
+
+.card-body p:last-child { margin-bottom: 0; }
+
+.card-body ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.card-body ul li {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #444;
+  padding: 5px 0;
+  padding-left: 16px;
+  position: relative;
+}
+
+.card-body ul li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 13px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--c);
+}
+
+.card-body ol {
+  padding-left: 18px;
+  margin: 0;
+}
+
+.card-body ol li {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #444;
+  padding: 4px 0;
+}
+
+.card-body strong { color: var(--ink); font-weight: 500; }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── FOOTER ──────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.footer-note strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.gemini-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-blue);
+  letter-spacing: 0.04em;
+}
+
+.gemini-badge::before {
+  content: '✦';
+  font-size: 10px;
+}
+
+/* ── RESPONSIVE ──────────────────────────────── */
+@media (max-width: 720px) {
+  .page { padding: 0 18px; }
+  .hero { grid-template-columns: 1fr; gap: 32px; padding: 48px 0 36px; }
+  .hero-stats { flex-direction: row; flex-wrap: wrap; }
+  .stat-card { flex: 1; min-width: 140px; }
+  .input-section { padding: 24px 20px; border-radius: 16px; }
+  .main-input-row { flex-direction: column; }
+  .level-pills { justify-content: flex-start; }
+  .section-cards { grid-template-columns: 1fr; }
+  .section-card:first-child { grid-column: 1; }
+  footer { flex-direction: column; gap: 10px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#">Concept<span>App</span></a>
+    <span class="nav-tag">Google AI Hackathon</span>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-eyebrow">AI-Powered Learning</div>
+      <h1>Turn theory<br><span class="line2">into practice.</span></h1>
+      <p class="hero-desc">Enter any concept, pick your level. Gemini maps it to real-world applications, project ideas, and a step-by-step build roadmap.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <div class="stat-icon blue">🎯</div>
+        <div>
+          <div class="stat-label">Level-aware</div>
+          <div class="stat-sub">Beginner to advanced</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">🏗</div>
+        <div>
+          <div class="stat-label">Project roadmaps</div>
+          <div class="stat-sub">Build, not just read</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon amber">⚡</div>
+        <div>
+          <div class="stat-label">Instant results</div>
+          <div class="stat-sub">Powered by Gemini</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INPUT -->
+  <div class="input-section">
+    <label class="input-label" for="conceptInput">Enter a concept</label>
+    <div class="main-input-row">
+      <input
+        type="text"
+        id="conceptInput"
+        placeholder="e.g. Binary Search Tree, Photosynthesis, Supply & Demand…"
+        autocomplete="off"
+      />
+    </div>
+
+    <label class="input-label" style="margin-bottom: 10px;">Learning level</label>
+    <div class="level-pills" style="margin-bottom: 16px;">
+      <button class="pill" data-level="beginner" onclick="selectLevel(this)">Beginner</button>
+      <button class="pill active" data-level="intermediate" onclick="selectLevel(this)">Intermediate</button>
+      <button class="pill" data-level="advanced" onclick="selectLevel(this)">Advanced</button>
+    </div>
+
+    <button class="btn-generate" id="generateBtn" onclick="handleGenerate()">
+      <div class="loading-dots" id="loadingDots">
+        <span></span><span></span><span></span>
+      </div>
+      <span id="btnLabel">Generate Breakdown</span>
+      <span class="btn-arrow" id="btnArrow">→</span>
+    </button>
+
+    <div class="error-banner" id="errorBanner"></div>
+  </div>
+
+  <!-- SKELETON LOADING -->
+  <div id="loadingSkeleton">
+    <div class="skel-card"><div class="skel-bar w30"></div><div class="skel-bar w80"></div><div class="skel-bar w65"></div></div>
+    <div class="skel-card"><div class="skel-bar w30"></div><div class="skel-bar w55"></div><div class="skel-bar w80"></div></div>
+    <div class="skel-card"><div class="skel-bar w30"></div><div class="skel-bar w80"></div><div class="skel-bar w55"></div></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="results-heading">
+      <div class="results-concept" id="resultsTitle"></div>
+      <div class="results-level-badge" id="resultsLevel"></div>
+    </div>
+    <div class="section-cards" id="sectionCards"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <span class="footer-note">Built for the <strong>Google Cloud AI Hackathon</strong></span>
+    <div class="gemini-badge">Powered by Gemini 1.5 Flash</div>
+  </footer>
+
+</div>
+
+<script>
+// ─── STATE ──────────────────────────────────────────────────────────────────
+let selectedLevel = 'intermediate';
+
+const SECTIONS = [
+  { key: 'why',          label: 'Why This Exists',         icon: '💡' },
+  { key: 'applications', label: 'Real-World Applications', icon: '🌍' },
+  { key: 'projects',     label: 'Project Ideas',           icon: '🛠' },
+  { key: 'roadmap',      label: 'Build Roadmap',           icon: '🗺' },
+  { key: 'industry',     label: 'Industry Relevance',      icon: '🏭' },
+];
+
+// ─── LEVEL SELECTION ────────────────────────────────────────────────────────
+function selectLevel(el) {
+  document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  selectedLevel = el.dataset.level;
+}
+
+// ─── UI STATE HELPERS ────────────────────────────────────────────────────────
+function setLoading(on) {
+  const btn = document.getElementById('generateBtn');
+  const dots = document.getElementById('loadingDots');
+  const label = document.getElementById('btnLabel');
+  const arrow = document.getElementById('btnArrow');
+
+  btn.disabled = on;
+  dots.style.display = on ? 'flex' : 'none';
+  label.textContent = on ? 'Analyzing…' : 'Generate Breakdown';
+  arrow.style.display = on ? 'none' : 'inline';
+
+  document.getElementById('loadingSkeleton').style.display = on ? 'flex' : 'none';
+  if (on) document.getElementById('results').style.display = 'none';
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBanner');
+  el.textContent = '⚠ ' + msg;
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 7000);
+}
+
+// ─── CONTENT FORMATTER ───────────────────────────────────────────────────────
+function formatContent(text) {
+  if (!text) return '<p>No content returned.</p>';
+  const lines = text.split('\n').filter(l => l.trim());
+  let html = '';
+  let list = null;
+
+  const flush = () => { if (list) { html += `</${list}>`; list = null; } };
+
+  for (const raw of lines) {
+    const l = raw.trim();
+    if (/^[•\-\*]\s/.test(l)) {
+      if (list !== 'ul') { flush(); html += '<ul>'; list = 'ul'; }
+      html += `<li>${l.replace(/^[•\-\*]\s*/, '')}</li>`;
+    } else if (/^\d+\.\s/.test(l)) {
+      if (list !== 'ol') { flush(); html += '<ol>'; list = 'ol'; }
+      html += `<li>${l.replace(/^\d+\.\s*/, '')}</li>`;
+    } else {
+      flush();
+      html += `<p>${l}</p>`;
+    }
+  }
+  flush();
+  return html;
+}
+
+// ─── RENDER RESULTS ───────────────────────────────────────────────────────────
+// Called by backend with: renderResults(data, concept, level)
+// data = { why, applications, projects, roadmap, industry }
+function renderResults(data, concept, level) {
+  document.getElementById('resultsTitle').textContent = concept;
+  document.getElementById('resultsLevel').textContent =
+    level.charAt(0).toUpperCase() + level.slice(1);
+
+  const grid = document.getElementById('sectionCards');
+  grid.innerHTML = '';
+
+  SECTIONS.forEach(sec => {
+    const card = document.createElement('div');
+    card.className = 'section-card';
+    card.innerHTML = `
+      <div class="card-top">
+        <div class="card-dot"></div>
+        <span class="card-label">${sec.label}</span>
+        <div class="card-icon">${sec.icon}</div>
+      </div>
+      <div class="card-body">${formatContent(data[sec.key] || '')}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('loadingSkeleton').style.display = 'none';
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'block';
+  resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─── GENERATE HANDLER ────────────────────────────────────────────────────────
+// This function wires the button to the backend.
+// Backend dev: replace the TODO block with your generateConcept() call.
+async function handleGenerate() {
+  const concept = document.getElementById('conceptInput').value.trim();
+  document.getElementById('errorBanner').style.display = 'none';
+
+  if (!concept) {
+    showError('Please enter a concept first.');
+    return;
+  }
+
+  setLoading(true);
+
+  try {
+    // ── TODO: Backend dev replaces this block ──────────────────────────────
+    // Import or inline your generateConcept() from backend.js, then call:
+    //
+    //   const data = await generateConcept(YOUR_API_KEY, concept, selectedLevel);
+    //   renderResults(data, concept, selectedLevel);
+    //
+    // Until backend is ready, a mock response is shown for UI testing:
+    await new Promise(r => setTimeout(r, 1800)); // simulate API delay
+    const mockData = {
+      why: "This concept exists to solve the fundamental challenge of organizing and retrieving information efficiently. It provides a structured approach that reduces complexity and enables scalable solutions across many domains.",
+      applications: "• Software systems — used in databases and search engines daily\n• Financial technology — powers real-time transaction processing\n• Healthcare — enables fast patient record retrieval\n• E-commerce — drives product recommendation engines",
+      projects: "1. Build a simple demo app that demonstrates this concept visually\n2. Create a performance benchmark comparing naive vs. optimized approaches\n3. Implement a real-world mini-project that solves a problem you care about",
+      roadmap: "1. Understand the theory — read core definitions and watch 2-3 explainer videos\n2. Implement from scratch — code the concept without libraries\n3. Apply to a toy problem — solve one small real use-case\n4. Integrate into a project — use it inside a working application\n5. Optimize and measure — benchmark and improve your implementation",
+      industry: "• Technology — core to every software product built today\n• Finance — used in high-frequency trading and risk calculations\n• Logistics — powers route optimization and supply chain tools\n• Research — enables large-scale data analysis and modeling"
+    };
+    renderResults(mockData, concept, selectedLevel);
+    // ── End TODO block ──────────────────────────────────────────────────────
+
+  } catch (err) {
+    console.error('[Frontend error]', err);
+    showError(err.message || 'Something went wrong. Please try again.');
+  } finally {
+    setLoading(false);
+    document.getElementById('loadingSkeleton').style.display = 'none';
+  }
+}
+
+// ─── KEYBOARD SUPPORT ────────────────────────────────────────────────────────
+document.getElementById('conceptInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleGenerate();
+});
+</script>
+
+</body>
+</html>
