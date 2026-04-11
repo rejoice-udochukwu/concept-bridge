@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConceptBridge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0c0f;
+    --surface: #13151a;
+    --surface2: #1c1f27;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --accent: #4fffb0;
+    --accent2: #4f9fff;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --muted2: #9ca3af;
+    --danger: #ff6b6b;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; }
+  body { min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.25rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(11,12,15,0.92); backdrop-filter: blur(12px);
+  }
+  .logo { font-family: var(--mono); font-size: 15px; font-weight: 500; letter-spacing: -0.02em; }
+  .logo span { color: var(--accent); }
+  .nav-tag { font-family: var(--mono); font-size: 11px; color: var(--muted); border: 1px solid var(--border2); padding: 3px 10px; border-radius: 999px; }
+
+  /* HERO */
+  .hero {
+    max-width: 720px; margin: 0 auto;
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    letter-spacing: 0.12em; text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .hero-eyebrow::before, .hero-eyebrow::after {
+    content: ''; width: 32px; height: 1px; background: var(--accent); opacity: 0.4;
+  }
+  .hero h1 {
+    font-family: var(--sans); font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 300; line-height: 1.15; letter-spacing: -0.03em;
+    margin-bottom: 1rem;
+  }
+  .hero h1 strong { font-weight: 500; }
+  .hero p {
+    font-size: 15px; color: var(--muted2); line-height: 1.7;
+    max-width: 500px; margin: 0 auto 2.5rem;
+  }
+
+  /* INPUT AREA */
+  .input-card {
+    max-width: 720px; margin: 0 auto 2rem;
+    padding: 0 2rem;
+  }
+  .input-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .input-wrap:focus-within { border-color: rgba(79,255,176,0.35); }
+  .input-tabs {
+    display: flex; border-bottom: 1px solid var(--border);
+    padding: 0 1rem;
+  }
+  .input-tab {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    padding: 10px 12px; cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.15s; margin-bottom: -1px;
+  }
+  .input-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  textarea {
+    width: 100%; background: transparent; border: none; outline: none;
+    color: var(--text); font-family: var(--sans); font-size: 14px;
+    line-height: 1.65; padding: 1.25rem 1.25rem 0.5rem;
+    resize: none; min-height: 140px;
+  }
+  textarea::placeholder { color: var(--muted); }
+  .input-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+  }
+  .char-count { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .field-row { display: flex; gap: 10px; margin-bottom: 0; padding: 0 1rem 1rem; flex-wrap: wrap; }
+  .field-row select, .field-row input {
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 8px; color: var(--text); font-family: var(--sans);
+    font-size: 13px; padding: 7px 12px; outline: none;
+    flex: 1; min-width: 140px;
+  }
+  .field-row select:focus, .field-row input:focus { border-color: rgba(79,255,176,0.3); }
+  .field-row select option { background: var(--surface2); }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: var(--accent); color: #0b0c0f;
+    font-family: var(--mono); font-size: 12px; font-weight: 500;
+    padding: 9px 20px; border-radius: 8px; border: none;
+    cursor: pointer; letter-spacing: 0.03em;
+    transition: opacity 0.15s, transform 0.1s;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary:active { transform: scale(0.97); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent; color: var(--muted2);
+    font-family: var(--mono); font-size: 12px;
+    padding: 8px 14px; border-radius: 8px;
+    border: 1px solid var(--border2); cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+
+  /* RESULTS */
+  .results { max-width: 720px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+  /* LOADING */
+  .loading-state {
+    text-align: center; padding: 3rem 0;
+    display: none;
+  }
+  .loading-state.active { display: block; }
+  .loader-ring {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-label { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+  /* CONCEPT PILLS */
+  .concepts-row {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 2rem;
+  }
+  .concept-pill {
+    font-family: var(--mono); font-size: 12px;
+    padding: 5px 14px; border-radius: 999px;
+    border: 1px solid rgba(79,255,176,0.25);
+    color: var(--accent); background: rgba(79,255,176,0.06);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .concept-pill:hover, .concept-pill.active {
+    background: rgba(79,255,176,0.15); border-color: rgba(79,255,176,0.5);
+  }
+  .section-header {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 1rem;
+  }
+  .section-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+  .section-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  /* APPLICATION CARDS */
+  .apps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 2.5rem; }
+  @media(max-width: 560px) { .apps-grid { grid-template-columns: 1fr; } }
+  .app-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.25rem;
+    cursor: pointer; transition: all 0.18s;
+    position: relative; overflow: hidden;
+  }
+  .app-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--accent2); opacity: 0; transition: opacity 0.18s;
+  }
+  .app-card:hover { border-color: var(--border2); background: var(--surface2); }
+  .app-card:hover::before { opacity: 1; }
+  .app-card-company { font-family: var(--mono); font-size: 11px; color: var(--accent2); margin-bottom: 4px; }
+  .app-card-title { font-size: 13px; font-weight: 500; margin-bottom: 6px; line-height: 1.4; }
+  .app-card-body { font-size: 12px; color: var(--muted2); line-height: 1.6; }
+  .app-card-tag {
+    display: inline-block; margin-top: 8px;
+    font-family: var(--mono); font-size: 10px;
+    padding: 2px 8px; border-radius: 4px;
+    background: var(--surface2); color: var(--muted); border: 1px solid var(--border);
+  }
+
+  /* PROJECT CARDS */
+  .projects-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 2.5rem; }
+  .project-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1.1rem 1.25rem;
+    transition: all 0.18s;
+  }
+  .project-card:hover { border-color: var(--border2); }
+  .project-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .project-title { font-size: 14px; font-weight: 500; line-height: 1.35; }
+  .difficulty {
+    font-family: var(--mono); font-size: 10px; padding: 3px 9px;
+    border-radius: 999px; flex-shrink: 0; margin-top: 2px;
+  }
+  .diff-beginner { background: rgba(79,255,176,0.1); color: var(--accent); border: 1px solid rgba(79,255,176,0.2); }
+  .diff-intermediate { background: rgba(79,159,255,0.1); color: var(--accent2); border: 1px solid rgba(79,159,255,0.2); }
+  .diff-advanced { background: rgba(255,107,107,0.1); color: var(--danger); border: 1px solid rgba(255,107,107,0.2); }
+  .project-desc { font-size: 12px; color: var(--muted2); line-height: 1.6; margin-bottom: 10px; }
+  .project-concepts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .concept-tag {
+    font-family: var(--mono); font-size: 10px;
+    padding: 2px 8px; border-radius: 4px;
+    background: rgba(79,255,176,0.06); color: var(--accent);
+    border: 1px solid rgba(79,255,176,0.15);
+  }
+  .build-btn-row { display: flex; gap: 8px; }
+
+  /* GUIDE PANEL */
+  .guide-panel {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 14px; padding: 1.5rem;
+    margin-bottom: 2rem; display: none;
+  }
+  .guide-panel.active { display: block; }
+  .guide-panel-title {
+    font-family: var(--mono); font-size: 12px; color: var(--accent);
+    margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;
+  }
+  .guide-panel-title::after { content: ''; flex: 1; height: 1px; background: rgba(79,255,176,0.15); }
+  .guide-messages { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1rem; max-height: 400px; overflow-y: auto; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg-avatar {
+    width: 26px; height: 26px; border-radius: 6px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+  }
+  .msg-avatar.ai { background: rgba(79,255,176,0.15); color: var(--accent); }
+  .msg-avatar.user { background: var(--surface2); color: var(--muted2); }
+  .msg-bubble {
+    background: var(--surface2); border-radius: 10px;
+    padding: 10px 14px; font-size: 13px; line-height: 1.65; color: var(--text);
+    max-width: calc(100% - 36px);
+  }
+  .msg-bubble.user-bubble { background: rgba(79,159,255,0.1); border: 1px solid rgba(79,159,255,0.15); }
+  .msg-bubble code {
+    font-family: var(--mono); font-size: 12px;
+    background: rgba(0,0,0,0.3); padding: 1px 5px; border-radius: 4px; color: var(--accent);
+  }
+  .msg-bubble pre {
+    font-family: var(--mono); font-size: 12px; background: rgba(0,0,0,0.35);
+    padding: 10px 12px; border-radius: 8px; margin-top: 8px;
+    overflow-x: auto; line-height: 1.6; color: #c9d1d9;
+  }
+  .guide-input-row { display: flex; gap: 8px; }
+  .guide-input {
+    flex: 1; background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: 8px; color: var(--text); font-family: var(--sans);
+    font-size: 13px; padding: 9px 14px; outline: none;
+    transition: border-color 0.15s;
+  }
+  .guide-input:focus { border-color: rgba(79,255,176,0.3); }
+
+  /* ERROR */
+  .error-msg {
+    background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.2);
+    border-radius: 10px; padding: 12px 16px;
+    font-family: var(--mono); font-size: 12px; color: var(--danger);
+    margin-bottom: 1rem; display: none;
+  }
+  .error-msg.active { display: block; }
+
+  /* STEPS */
+  .steps-list { display: flex; flex-direction: column; gap: 6px; }
+  .step-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-num {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    min-width: 24px; margin-top: 2px;
+  }
+  .step-text { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+  .step-text strong { color: var(--text); font-weight: 500; }
+
+  /* FADE IN */
+  .fade-in { animation: fadeUp 0.35s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-in:nth-child(2) { animation-delay: 0.05s; }
+  .fade-in:nth-child(3) { animation-delay: 0.1s; }
+  .fade-in:nth-child(4) { animation-delay: 0.15s; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">concept<span>bridge</span></div>
+  <span class="nav-tag">hackathon build</span>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">learn it. see it. build it.</div>
+  <h1>Stop wondering <strong>why</strong> you're learning this.</h1>
+  <p>Paste your lecture notes or a concept you're stuck on. We'll show you where it lives in the real world and help you build something with it.</p>
+</div>
+
+<div class="input-card">
+  <div class="input-wrap">
+    <div class="input-tabs">
+      <div class="input-tab active" onclick="switchTab('paste')">paste notes</div>
+      <div class="input-tab" onclick="switchTab('concept')">type a concept</div>
+    </div>
+    <textarea id="mainInput" placeholder="e.g. 'Lecture 7: Eigenvalue decomposition. For a matrix A, eigenvalues λ satisfy Av = λv where v is the eigenvector...' — paste anything, messy is fine." oninput="updateCount()"></textarea>
+    <div class="field-row">
+      <select id="discipline">
+        <option value="">your major / discipline</option>
+        <option>Computer Science</option>
+        <option>Electrical Engineering</option>
+        <option>Mechanical Engineering</option>
+        <option>Civil Engineering</option>
+        <option>Chemical Engineering</option>
+        <option>Biomedical Engineering</option>
+        <option>Physics</option>
+        <option>Mathematics</option>
+        <option>Data Science</option>
+        <option>Other Engineering</option>
+      </select>
+      <select id="level">
+        <option value="">your level</option>
+        <option>Freshman / Sophomore</option>
+        <option>Junior / Senior</option>
+        <option>Graduate</option>
+      </select>
+    </div>
+    <div class="input-footer">
+      <span class="char-count" id="charCount">0 characters</span>
+      <button class="btn-primary" id="analyzeBtn" onclick="analyze()">
+        <span>analyze</span>
+        <span>→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="results" id="results">
+  <div class="error-msg" id="errorMsg"></div>
+  <div class="loading-state" id="loadingState">
+    <div class="loader-ring"></div>
+    <div class="loading-label" id="loadingLabel">extracting concepts...</div>
+  </div>
+  <div id="outputArea"></div>
+</div>
+
+<script>
+const API_URL = "https://api.anthropic.com/v1/messages";
+const MODEL = "claude-sonnet-4-20250514";
+
+let activeProject = null;
+let guideHistory = [];
+let currentConcepts = [];
+
+function switchTab(tab) {
+  document.querySelectorAll('.input-tab').forEach((t,i) => t.classList.toggle('active', (i===0&&tab==='paste')||(i===1&&tab==='concept')));
+  const ta = document.getElementById('mainInput');
+  ta.placeholder = tab === 'paste'
+    ? "e.g. 'Lecture 7: Eigenvalue decomposition...' — paste anything, messy is fine."
+    : "e.g. 'PID controllers' or 'Fourier transforms' or 'beam deflection'";
+}
+
+function updateCount() {
+  const len = document.getElementById('mainInput').value.length;
+  document.getElementById('charCount').textContent = len + ' characters';
+}
+
+function setLoading(on, label) {
+  document.getElementById('loadingState').classList.toggle('active', on);
+  if (label) document.getElementById('loadingLabel').textContent = label;
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorMsg');
+  el.textContent = msg; el.classList.add('active');
+  setTimeout(() => el.classList.remove('active'), 6000);
+}
+
+async function callAPI(messages, system) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 1000,
+      system,
+      messages,
+      tools: [{ type: "web_search_20250305", name: "web_search" }]
+    })
+  });
+  if (!res.ok) throw new Error('API error ' + res.status);
+  const data = await res.json();
+  return data.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+}
+
+async function analyze() {
+  const input = document.getElementById('mainInput').value.trim();
+  const discipline = document.getElementById('discipline').value;
+  const level = document.getElementById('level').value;
+  if (!input) { showError('Please paste some notes or type a concept first.'); return; }
+
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('outputArea').innerHTML = '';
+  setLoading(true, 'extracting concepts...');
+
+  try {
+    const system = `You are ConceptBridge, an educational tool that connects academic concepts to real-world applications and helps students build projects. Always respond in valid JSON only — no markdown fences, no preamble.`;
+
+    const conceptPrompt = `The student has pasted the following content:
+"${input.slice(0, 2000)}"
+Discipline: ${discipline || 'Engineering/STEM'}
+Level: ${level || 'Undergraduate'}
+
+Extract 3-5 core academic concepts from this content. For each concept, provide real-world applications found from actual companies/products, and project ideas the student can build this semester.
+
+Respond ONLY with this JSON structure:
+{
+  "concepts": [
+    {
+      "name": "concept name",
+      "oneliner": "one sentence — what problem this concept solves",
+      "applications": [
+        {
+          "company": "Company or product name",
+          "title": "How they use it",
+          "description": "2-3 sentences explaining specifically how this concept is the core of this product/system",
+          "domain": "e.g. aerospace / fintech / healthcare"
+        }
+      ],
+      "projects": [
+        {
+          "title": "Project title",
+          "description": "What the student builds and what they'll learn",
+          "difficulty": "Beginner|Intermediate|Advanced",
+          "concepts_used": ["concept1", "concept2"],
+          "first_step": "The very first concrete thing they should do to start"
+        }
+      ]
+    }
+  ]
+}`;
+
+    setLoading(true, 'finding real-world applications...');
+    const raw = await callAPI([{ role: 'user', content: conceptPrompt }], system);
+
+    let data;
+    try {
+      const clean = raw.replace(/```json|```/g, '').trim();
+      data = JSON.parse(clean);
+    } catch(e) {
+      throw new Error('Could not parse response. Try again.');
+    }
+
+    currentConcepts = data.concepts || [];
+    setLoading(false);
+    renderResults(currentConcepts, discipline, level);
+  } catch(e) {
+    setLoading(false);
+    showError('Something went wrong: ' + e.message);
+  }
+  document.getElementById('analyzeBtn').disabled = false;
+}
+
+function renderResults(concepts, discipline, level) {
+  if (!concepts.length) { showError('No concepts found. Try pasting more content.'); return; }
+
+  const out = document.getElementById('outputArea');
+  out.innerHTML = '';
+
+  // Concept pills
+  const pillWrap = document.createElement('div');
+  pillWrap.className = 'concepts-row fade-in';
+  concepts.forEach((c, i) => {
+    const pill = document.createElement('div');
+    pill.className = 'concept-pill' + (i === 0 ? ' active' : '');
+    pill.textContent = c.name;
+    pill.onclick = () => {
+      document.querySelectorAll('.concept-pill').forEach(p => p.classList.remove('active'));
+      pill.classList.add('active');
+      showConcept(i);
+    };
+    pillWrap.appendChild(pill);
+  });
+  out.appendChild(pillWrap);
+
+  const conceptArea = document.createElement('div');
+  conceptArea.id = 'conceptArea';
+  out.appendChild(conceptArea);
+
+  showConcept(0);
+}
+
+function showConcept(idx) {
+  const c = currentConcepts[idx];
+  const area = document.getElementById('conceptArea');
+  area.innerHTML = '';
+
+  // Oneliner
+  const oneliner = document.createElement('p');
+  oneliner.style.cssText = 'font-size:13px;color:var(--muted2);margin-bottom:1.5rem;line-height:1.6;font-family:var(--mono);border-left:2px solid var(--accent);padding-left:12px;';
+  oneliner.textContent = c.oneliner;
+  area.appendChild(oneliner);
+
+  // Applications
+  const appHeader = document.createElement('div');
+  appHeader.className = 'section-header fade-in';
+  appHeader.innerHTML = `<span class="section-title">real-world applications</span><div class="section-line"></div><span class="section-meta">${c.applications.length} found</span>`;
+  area.appendChild(appHeader);
+
+  const grid = document.createElement('div');
+  grid.className = 'apps-grid';
+  (c.applications || []).forEach(app => {
+    const card = document.createElement('div');
+    card.className = 'app-card fade-in';
+    card.innerHTML = `
+      <div class="app-card-company">${app.company}</div>
+      <div class="app-card-title">${app.title}</div>
+      <div class="app-card-body">${app.description}</div>
+      <span class="app-card-tag">${app.domain}</span>
+    `;
+    grid.appendChild(card);
+  });
+  area.appendChild(grid);
+
+  // Projects
+  const projHeader = document.createElement('div');
+  projHeader.className = 'section-header fade-in';
+  projHeader.innerHTML = `<span class="section-title">projects you can build</span><div class="section-line"></div><span class="section-meta">${c.projects.length} ideas</span>`;
+  area.appendChild(projHeader);
+
+  const list = document.createElement('div');
+  list.className = 'projects-list';
+  (c.projects || []).forEach((proj, i) => {
+    const card = document.createElement('div');
+    card.className = 'project-card fade-in';
+    const diffClass = proj.difficulty === 'Beginner' ? 'diff-beginner' : proj.difficulty === 'Advanced' ? 'diff-advanced' : 'diff-intermediate';
+    const tags = (proj.concepts_used || []).map(t => `<span class="concept-tag">${t}</span>`).join('');
+    card.innerHTML = `
+      <div class="project-top">
+        <div class="project-title">${proj.title}</div>
+        <span class="difficulty ${diffClass}">${proj.difficulty}</span>
+      </div>
+      <div class="project-desc">${proj.description}</div>
+      <div class="project-concepts">${tags}</div>
+      <div class="build-btn-row">
+        <button class="btn-primary" onclick="startGuide(${JSON.stringify(proj).split('"').join('&quot;')}, '${currentConcepts[document.querySelectorAll('.concept-pill.active')[0] ? Array.from(document.querySelectorAll('.concept-pill')).findIndex(p=>p.classList.contains('active')) : 0]}')">
+          start building →
+        </button>
+        <button class="btn-ghost" onclick="getFirstStep(this, '${proj.first_step.replace(/'/g,"\\'")}', '${proj.title.replace(/'/g,"\\'")}')">first step</button>
+      </div>
+      <div class="first-step-area" style="display:none;margin-top:10px;padding:10px 12px;background:var(--surface2);border-radius:8px;font-size:13px;color:var(--muted2);line-height:1.6;"></div>
+    `;
+    list.appendChild(card);
+  });
+  area.appendChild(list);
+
+  // Guide panel placeholder
+  const guide = document.createElement('div');
+  guide.className = 'guide-panel';
+  guide.id = 'guidePanel';
+  guide.innerHTML = `
+    <div class="guide-panel-title">build guide</div>
+    <div class="guide-messages" id="guideMessages"></div>
+    <div class="guide-input-row">
+      <input class="guide-input" id="guideInput" placeholder="ask anything about building this project..." onkeydown="if(event.key==='Enter')sendGuide()">
+      <button class="btn-primary" onclick="sendGuide()">send →</button>
+    </div>
+  `;
+  area.appendChild(guide);
+}
+
+function getFirstStep(btn, step, title) {
+  const card = btn.closest('.project-card');
+  const area = card.querySelector('.first-step-area');
+  area.style.display = 'block';
+  area.innerHTML = `<span style="color:var(--accent);font-family:var(--mono);font-size:11px;display:block;margin-bottom:4px;">first step →</span>${step}`;
+  btn.style.display = 'none';
+}
+
+async function startGuide(proj, conceptIdx) {
+  activeProject = typeof proj === 'string' ? JSON.parse(proj) : proj;
+  guideHistory = [];
+
+  const panel = document.getElementById('guidePanel');
+  panel.classList.add('active');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const msgs = document.getElementById('guideMessages');
+  msgs.innerHTML = '';
+
+  const conceptName = currentConcepts[parseInt(conceptIdx)]?.name || '';
+
+  const initMsg = `You're now in build mode. I'll guide you through building **${activeProject.title}** step by step.\n\nThis project will help you understand **${conceptName}** by applying it hands-on.\n\nFirst step: ${activeProject.first_step}\n\nAsk me anything — "how do I start?", "show me the code structure", "explain this concept differently", "what tools do I need?" — I'm here the whole way.`;
+
+  addMessage('ai', initMsg);
+  guideHistory.push({ role: 'assistant', content: initMsg });
+}
+
+async function sendGuide() {
+  const input = document.getElementById('guideInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+
+  addMessage('user', text);
+  guideHistory.push({ role: 'user', content: text });
+
+  const thinkingEl = addMessage('ai', '...', true);
+
+  try {
+    const system = `You are a hands-on engineering project guide helping a student build: "${activeProject?.title}". 
+Description: ${activeProject?.description}
+Concepts involved: ${(activeProject?.concepts_used || []).join(', ')}
+
+Be concise, practical, and encouraging. Give real code snippets when asked. Explain WHY each step uses the concept being learned. Keep responses under 250 words unless showing code. Format code in backtick blocks.`;
+
+    const response = await callAPI(guideHistory, system);
+    thinkingEl.remove();
+    addMessage('ai', response);
+    guideHistory.push({ role: 'assistant', content: response });
+  } catch(e) {
+    thinkingEl.remove();
+    addMessage('ai', 'Sorry, something went wrong. Try again.');
+  }
+}
+
+function addMessage(role, text, isTemp) {
+  const msgs = document.getElementById('guideMessages');
+  const wrap = document.createElement('div');
+  wrap.className = 'msg';
+  if (isTemp) wrap.id = 'thinkingMsg';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar ' + (role === 'ai' ? 'ai' : 'user');
+  avatar.textContent = role === 'ai' ? 'CB' : 'you';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble' + (role === 'user' ? ' user-bubble' : '');
+
+  // Simple markdown-ish rendering
+  let html = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/```([\s\S]*?)```/g, '<pre>$1</pre>')
+    .replace(/\n/g, '<br>');
+  bubble.innerHTML = html;
+
+  wrap.appendChild(avatar);
+  wrap.appendChild(bubble);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+
+  return wrap;
+}
+</script>
+</body>
+</html>
